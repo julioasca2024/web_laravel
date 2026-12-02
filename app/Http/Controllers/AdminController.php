@@ -8,6 +8,7 @@ use App\Models\Banner;
 use App\Models\Gallery;
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\Video;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\Setting;
@@ -23,9 +24,10 @@ class AdminController extends Controller
         $gallery = Gallery::orderBy('order')->get();
         $brands = Brand::orderBy('order')->get();
         $categories = Category::orderBy('order')->get();
+        $videos = Video::orderBy('order')->get();
         $roles = Role::all();
         $users = User::with('role')->get();
-        return view('admin.index', compact('products', 'services', 'banners', 'gallery', 'brands', 'categories', 'roles', 'users'));
+        return view('admin.index', compact('products', 'services', 'banners', 'gallery', 'brands', 'categories', 'videos', 'roles', 'users'));
     }
 
     public function saveProduct(Request $request)
@@ -267,6 +269,42 @@ class AdminController extends Controller
         \imagedestroy($src);
         \imagedestroy($image);
         return true;
+    }
+
+    public function saveVideo(Request $request)
+    {
+        $data = $request->validate([
+            'title' => 'nullable|string|max:255',
+            'url' => 'nullable|string',
+            'order' => 'nullable|integer',
+        ]);
+        $data['active'] = $request->has('active');
+        $data['order'] = $data['order'] ?? 0;
+
+        if ($request->hasFile('video_file')) {
+            $file = $request->file('video_file');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('uploads'), $filename);
+            $data['url'] = '/uploads/' . $filename;
+        }
+
+        if (empty($data['url'])) {
+            return back()->with('error', 'Debes subir un video o ingresar una URL');
+        }
+
+        if ($request->video_id) {
+            Video::findOrFail($request->video_id)->update($data);
+        } else {
+            Video::create($data);
+        }
+
+        return back()->with('success', 'Video guardado');
+    }
+
+    public function deleteVideo($id)
+    {
+        Video::destroy($id);
+        return back()->with('success', 'Video eliminado');
     }
 
     public function deleteBrand($id)

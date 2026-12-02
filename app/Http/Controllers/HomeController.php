@@ -9,6 +9,7 @@ use App\Models\Banner;
 use App\Models\Gallery;
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\Video;
 
 class HomeController extends Controller
 {
@@ -20,6 +21,7 @@ class HomeController extends Controller
         $gallery = Gallery::where('active', true)->orderBy('order')->get();
         $brands = Brand::where('active', true)->orderBy('order')->get();
         $categories = Category::where('active', true)->orderBy('order')->get();
+        $videos = Video::where('active', true)->orderBy('order')->get();
         $siteTitle = Setting::get('site_title', 'Biomedic Solutions');
         $phone = Setting::get('phone', '');
         $email = Setting::get('email', '');
@@ -80,7 +82,7 @@ class HomeController extends Controller
         $heroFeature3Color = Setting::get('hero_feature3_color', '#ffffff');
 
         return view('home', compact(
-            'products', 'services', 'banners', 'gallery', 'brands', 'categories',
+            'products', 'services', 'banners', 'gallery', 'brands', 'categories', 'videos',
             'siteTitle', 'phone', 'email',
             'facebook', 'instagram', 'whatsapp', 'linkedin', 'mapEmbed',
             'facebookEnabled', 'instagramEnabled', 'whatsappEnabled', 'linkedinEnabled',

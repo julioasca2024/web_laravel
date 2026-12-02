@@ -3,11 +3,21 @@
 
 <!-- Hero -->
 <section class="hero-medisur {{ ($heroFixed ?? '0') == '1' ? 'hero-fixed' : '' }}" style="--hero-text: {{ $heroTextColor ?? '#ffffff' }}; --hero-accent: {{ $heroAccentColor ?? '#14b8a6' }};" @if($parallaxEnabled == '1') data-parallax="{{ $parallaxIntensity }}" @endif>
-    @if(($heroVideoEnabled ?? '0') == '1' && !empty($heroVideo))
-    <video class="hero-video" autoplay muted loop playsinline>
-        <source src="{{ asset($heroVideo) }}" type="video/mp4">
+    @if(($heroVideoEnabled ?? '0') == '1' && isset($videos) && $videos->count() > 0)
+    <video class="hero-video" autoplay muted playsinline id="heroVideoPlayer">
+        <source src="{{ asset($videos->first()->url) }}" type="video/mp4">
     </video>
     <div class="hero-overlay"></div>
+    <script>
+        const videos = @json($videos->pluck('url'));
+        let currentVideo = 0;
+        const player = document.getElementById('heroVideoPlayer');
+        player.addEventListener('ended', function() {
+            currentVideo = (currentVideo + 1) % videos.length;
+            player.src = videos[currentVideo].startsWith('http') ? videos[currentVideo] : '{{ asset('') }}' + videos[currentVideo];
+            player.play();
+        });
+    </script>
     @endif
     <div class="container hero-grid">
         <div class="hero-text">

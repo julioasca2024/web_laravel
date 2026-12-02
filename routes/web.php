@@ -62,6 +62,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::delete('/gallery/{id}', [AdminController::class, 'deleteGallery'])->name('gallery.delete');
     Route::post('/brands', [AdminController::class, 'saveBrand'])->name('brands.save');
     Route::delete('/brands/{id}', [AdminController::class, 'deleteBrand'])->name('brands.delete');
+    Route::post('/videos', [AdminController::class, 'saveVideo'])->name('videos.save');
+    Route::delete('/videos/{id}', [AdminController::class, 'deleteVideo'])->name('videos.delete');
     Route::post('/categories', [AdminController::class, 'saveCategory'])->name('categories.save');
     Route::delete('/categories/{id}', [AdminController::class, 'deleteCategory'])->name('categories.delete');
     Route::post('/users', [AdminController::class, 'saveUser'])->name('users.save');

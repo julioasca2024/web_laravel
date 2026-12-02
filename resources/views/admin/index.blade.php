@@ -47,6 +47,7 @@
             <button class="tab" onclick="showTab('banners')">Banners</button>
             <button class="tab" onclick="showTab('galeria')">Galería</button>
             <button class="tab" onclick="showTab('marcas')">Marcas</button>
+            <button class="tab" onclick="showTab('videos')">Videos</button>
             <button class="tab" onclick="showTab('categorias')">Categorías</button>
             <button class="tab" onclick="showTab('usuarios')">Usuarios</button>
             <button class="tab" onclick="showTab('config')">Configuración</button>
@@ -279,6 +280,44 @@
                         <td>
                             <button type="button" onclick='editBrand({{ json_encode($b) }})' style="background:#0ea5e9;margin-right:0.5rem;">Editar</button>
                             <form action="{{ route('admin.brands.delete', $b->id) }}" method="POST" style="display:inline;">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="btn-danger">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    @endforeach
+                </table>
+            </div>
+        </div>
+
+        <!-- Videos -->
+        <div id="tab-videos" class="tab-content">
+            <div class="card">
+                <h2>Secuencia de Videos</h2>
+                <form method="POST" action="{{ route('admin.videos.save') }}" enctype="multipart/form-data">
+                    @csrf
+                    <input type="hidden" name="video_id" id="video_id">
+                    <label>Título (opcional)</label>
+                    <input type="text" name="title">
+                    <label>Subir video (MP4)</label>
+                    <input type="file" name="video_file" accept="video/mp4">
+                    <label>O URL del video</label>
+                    <input type="text" name="url" placeholder="/uploads/video.mp4 o https://...">
+                    <label>Orden</label>
+                    <input type="number" name="order" value="0">
+                    <label><input type="checkbox" name="active" checked> Activo</label><br>
+                    <button type="submit">Guardar video</button>
+                </form>
+                <table>
+                    <tr><th>Título</th><th>URL</th><th>Orden</th><th>Acciones</th></tr>
+                    @foreach($videos as $v)
+                    <tr>
+                        <td>{{ $v->title ?? '-' }}</td>
+                        <td>{{ Str::limit($v->url, 40) }}</td>
+                        <td>{{ $v->order }}</td>
+                        <td>
+                            <button type="button" onclick='editVideo({{ json_encode($v) }})' style="background:#0ea5e9;margin-right:0.5rem;">Editar</button>
+                            <form action="{{ route('admin.videos.delete', $v->id) }}" method="POST" style="display:inline;">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="btn-danger">Eliminar</button>
                             </form>
